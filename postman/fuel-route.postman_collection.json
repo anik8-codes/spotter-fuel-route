@@ -1,0 +1,66 @@
+{
+  "info": {
+    "name": "Fuel route planner",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "New York to Los Angeles",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/route/?start=New York, NY&finish=Los Angeles, CA"
+      }
+    },
+    {
+      "name": "Chicago to Dallas",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/route/?start=Chicago, IL&finish=Dallas, TX"
+      }
+    },
+    {
+      "name": "Short trip",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/route/?start=Boston, MA&finish=Hartford, CT"
+      }
+    },
+    {
+      "name": "POST with street address",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"start\": \"1600 Pennsylvania Ave NW, Washington, DC\", \"finish\": \"Key West, FL\"}"
+        },
+        "url": "{{base}}/api/route/"
+      }
+    },
+    {
+      "name": "Map (open in browser)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/route/map/?start=New York, NY&finish=Los Angeles, CA"
+      }
+    },
+    {
+      "name": "Outside the USA",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/route/?start=51.50,-0.12&finish=Denver, CO"
+      }
+    }
+  ]
+}
