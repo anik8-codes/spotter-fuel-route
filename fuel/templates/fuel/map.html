@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fuel route: {{ trip.start.query }} to {{ trip.finish.query }}</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    html, body, #map { height: 100%; margin: 0; }
+    .summary { background: #fff; padding: 8px 12px; border-radius: 6px; font: 14px sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  {{ trip|json_script:"trip" }}
+  <script>
+    const trip = JSON.parse(document.getElementById("trip").textContent);
+    const map = L.map("map");
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(map);
+    const line = L.geoJSON(trip.route).addTo(map);
+    map.fitBounds(line.getBounds(), { padding: [30, 30] });
+
+    // Popups are built from DOM text nodes: station names are data, not markup.
+    const popup = (lines) => {
+      const box = document.createElement("div");
+      for (const text of lines) box.appendChild(document.createElement("div")).textContent = text;
+      return box;
+    };
+    trip.fuel_stops.forEach((stop, i) => {
+      L.marker([stop.lat, stop.lon]).addTo(map).bindPopup(popup([
+        `${i + 1}. ${stop.name}`,
+        `${stop.city} ${stop.state}`.trim(),
+        `Mile ${stop.mile} at $${stop.price_per_gallon}/gal`,
+        `${stop.gallons} gal, $${stop.cost}`,
+      ]));
+    });
+    const summary = L.control({ position: "topright" });
+    summary.onAdd = () => {
+      const box = popup([
+        `${trip.distance_miles} miles`,
+        `${trip.fuel_stops.length} fuel stops`,
+        `$${trip.total_fuel_cost} total fuel`,
+      ]);
+      box.className = "summary";
+      return box;
+    };
+    summary.addTo(map);
+  </script>
+</body>
+</html>
